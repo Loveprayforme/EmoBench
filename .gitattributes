@@ -1,1 +1,6 @@
+data_loader/models/**/*.bin filter=lfs diff=lfs merge=lfs -text
+data_loader/models/**/*.safetensors filter=lfs diff=lfs merge=lfs -text
+data_loader/models/**/*.pt filter=lfs diff=lfs merge=lfs -text
+data_loader/models/**/*.pth filter=lfs diff=lfs merge=lfs -text
+data_loader/models/**/*.onnx filter=lfs diff=lfs merge=lfs -text
 data_loader/models/faster-whisper/models--Systran--faster-whisper-small/snapshots/536b0662742c02347bc0e980a01041f333bce120/model.bin filter=lfs diff=lfs merge=lfs -text
