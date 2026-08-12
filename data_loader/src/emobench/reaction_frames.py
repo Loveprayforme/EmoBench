@@ -341,9 +341,12 @@ def extract_video_frames(
 
 
 def _find_patient_directory(root: Path, identifier: str) -> Path:
-    exact = root / identifier
+    json_root = root / "json"
+    exact = json_root / identifier
     candidates = [exact] if exact.is_dir() else sorted(
-        path for path in root.iterdir() if path.is_dir() and path.name.startswith(f"{identifier}-")
+        path
+        for path in json_root.iterdir()
+        if path.is_dir() and path.name.startswith(identifier)
     )
     valid = [
         path
@@ -356,11 +359,12 @@ def _find_patient_directory(root: Path, identifier: str) -> Path:
 
 
 def discover_frame_patients(root: Path) -> list[str]:
-    if not root.is_dir():
-        raise ValueError(f"structured_input_root不存在: {root}")
+    json_root = root / "json"
+    if not json_root.is_dir():
+        raise ValueError(f"structured_input_root/json不存在: {json_root}")
     return [
         path.name
-        for path in sorted(root.iterdir())
+        for path in sorted(json_root.iterdir())
         if path.is_dir()
         and all((path / f"{task}.json").is_file() for task in TASK_IDS)
     ]

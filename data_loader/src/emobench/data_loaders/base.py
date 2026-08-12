@@ -9,6 +9,7 @@ from typing import Any, Callable
 import av
 
 from .discovery import AssessmentContext
+from .audio import AudioMaterializer
 from .excel import ExcelRow, read_single_sheet
 from .image import ImageMaterializer
 from .media import VideoMaterializer
@@ -28,11 +29,13 @@ class BaseTaskLoader(ABC):
         progress: Callable[[str], None] | None = None,
         *,
         image_materializer: ImageMaterializer | None = None,
+        audio_materializer: AudioMaterializer | None = None,
         image_output_mode: str = "label",
     ) -> None:
         self.speech_processor = speech_processor
         self.video_materializer = video_materializer
         self.image_materializer = image_materializer
+        self.audio_materializer = audio_materializer
         self.image_output_mode = image_output_mode
         self.progress = progress
 

@@ -1,8 +1,8 @@
 paths:
   # 修改这里：原始患者目录所在的根目录。
-  data_root: ''
+  data_root: 'D:\1\data\emo-export14120556104628268599\所有测评数据-按测试者\HA0210000325-2083829765874225154'
   # 修改这里：每位患者、每个任务 JSON 的写入位置。
-  output_root: '/workspace/structured_outputs'
+  output_root: 'structured_outputs'
 
 speech:
   # 首次只验证表格和媒体定位时可保持 false；安装 speech 依赖后改为 true。

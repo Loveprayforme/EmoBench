@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from pathlib import Path
 from typing import Any
 
 from .base import BaseTaskLoader, compact
@@ -38,9 +39,38 @@ class SpeechTaskLoader(BaseTaskLoader):
             f"[{self.task_type}] assessment={context.assessment_number} "
             f"trial={trial_index} speech_processing=start"
         )
+        flags: list[str] = []
+        processing_audio = audio_file
+        vad_trimmed = False
+        public_audio_path: str | None = None
+        duration_ms = integer(row.get("录音时长 ms"))
+        trim: dict[str, Any] = {
+            "applied": False,
+            "detector": "silero-vad",
+            "speech_start_ms": None,
+            "speech_end_ms": None,
+        }
+        if audio_exists and audio_file is not None:
+            if self.audio_materializer is None:
+                flags.append("audio_materializer_unavailable")
+            else:
+                try:
+                    materialized = self.audio_materializer.materialize(
+                        Path(audio_file), context, trial_index
+                    )
+                    processing_audio = materialized.processing_path
+                    public_audio_path = materialized.relative_path
+                    duration_ms = materialized.duration_ms
+                    trim = materialized.trim
+                    vad_trimmed = bool(materialized.trim["applied"])
+                    flags.extend(materialized.quality_flags)
+                except (ImportError, OSError, RuntimeError, ValueError) as exc:
+                    flags.append(f"audio_trim_failed:{type(exc).__name__}")
+
         transcription, acoustics = self.speech_processor.process(
-            audio_file,
+            processing_audio,
             transcription_enabled_for_task=self.transcription_enabled_for_task,
+            vad_trimmed=vad_trimmed,
         )
         self.report(
             f"[{self.task_type}] assessment={context.assessment_number} "
@@ -53,7 +83,6 @@ class SpeechTaskLoader(BaseTaskLoader):
                 f"{transcription.get('error_type')}: "
                 f"{transcription.get('error_message')}"
             )
-        flags: list[str] = []
         if not audio_exists:
             flags.append("missing_audio")
         if transcription["status"] == "failed" and "transcription_failed" not in flags:
@@ -68,8 +97,10 @@ class SpeechTaskLoader(BaseTaskLoader):
             "modalities": {
                 "text": self.stimulus(row),
                 "audio": {
-                    "path": audio_file,
-                    "duration_ms": integer(row.get("录音时长 ms")),
+                    "path": public_audio_path,
+                    "mime_type": "audio/wav" if public_audio_path is not None else None,
+                    "duration_ms": duration_ms,
+                    "trim": trim,
                     "transcription": transcription,
                     "acoustic_features": acoustics,
                 },

@@ -24,7 +24,7 @@ class ImageMaterializer:
         target = (
             self.output_root
             / "image"
-            / context.patient.directory.name
+            / context.patient.patient_id
             / context.task_type
             / context.assessment_timestamp
             / f"trial_{trial_index:04d}"

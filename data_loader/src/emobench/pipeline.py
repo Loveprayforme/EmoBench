@@ -13,6 +13,7 @@ from .data_loaders.discovery import (
     parse_patient_directory,
 )
 from .data_loaders.image import ImageMaterializer
+from .data_loaders.audio import AudioMaterializer
 from .data_loaders.registry import TASK_DIRECTORY_TO_TYPE, build_loader
 from .data_loaders.speech_processing import SpeechProcessor
 from .data_loaders.media import VideoMaterializer
@@ -31,6 +32,7 @@ class PatientLoaderPipeline:
         self.speech_processor = SpeechProcessor(config.speech, progress=progress)
         self.video_materializer = VideoMaterializer(config.paths.output_root)
         self.image_materializer = ImageMaterializer(config.paths.output_root)
+        self.audio_materializer = AudioMaterializer(config.paths.output_root)
 
     def report(self, message: str) -> None:
         if self.progress is not None:
@@ -75,6 +77,14 @@ class PatientLoaderPipeline:
         patient = parse_patient_directory(patient_directory)
         written: list[Path] = []
 
+        # Keep a stable output contract even when this patient has no trials for
+        # one of the exported modalities.
+        for category in ("media", "image", "audio", "json"):
+            (self.config.paths.output_root / category / patient.patient_id).mkdir(
+                parents=True,
+                exist_ok=True,
+            )
+
         for task_directory_name, task_type in TASK_DIRECTORY_TO_TYPE.items():
             contexts = discover_assessments(
                 patient,
@@ -90,6 +100,7 @@ class PatientLoaderPipeline:
                 self.video_materializer,
                 progress=self.progress,
                 image_materializer=self.image_materializer,
+                audio_materializer=self.audio_materializer,
                 image_output_mode=self.config.image.output_mode,
             )
             loaded = []
@@ -100,7 +111,10 @@ class PatientLoaderPipeline:
                 loaded.append(loader.load_assessment(context))
             document = self._merge(patient_directory, patient.patient_id, patient.patient_uid, task_type, loaded)
             output_path = (
-                self.config.paths.output_root / patient_directory.name / f"{task_type}.json"
+                self.config.paths.output_root
+                / "json"
+                / patient.patient_id
+                / f"{task_type}.json"
             )
             self._write_json(output_path, document)
             written.append(output_path)

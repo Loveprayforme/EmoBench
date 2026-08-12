@@ -24,7 +24,7 @@ class VideoMaterializer:
         return (
             self.output_root
             / "media"
-            / context.patient.directory.name
+            / context.patient.patient_id
             / context.task_type
             / context.assessment_timestamp
             / f"trial_{trial_index:04d}"

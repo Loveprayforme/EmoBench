@@ -33,13 +33,13 @@ class SpeechProcessor:
             "vad_filter": self.config.vad_filter,
         }
 
-    def acoustic_metadata(self) -> dict[str, Any]:
+    def acoustic_metadata(self, *, vad_trimmed: bool = False) -> dict[str, Any]:
         return {
             "enabled": self.config.enabled and self.config.acoustic_features_enabled,
             "backend": "opensmile",
             "feature_set": self.config.opensmile_feature_set,
             "feature_level": self.config.opensmile_feature_level,
-            "vad_trimmed": False,
+            "vad_trimmed": vad_trimmed,
         }
 
     def process(
@@ -47,11 +47,12 @@ class SpeechProcessor:
         audio_path: str | None,
         *,
         transcription_enabled_for_task: bool,
+        vad_trimmed: bool = False,
     ) -> tuple[dict[str, Any], dict[str, Any]]:
         """Process one audio file; failures are returned as structured states."""
 
         transcription = self._transcribe(audio_path, transcription_enabled_for_task)
-        acoustics = self._extract_acoustics(audio_path)
+        acoustics = self._extract_acoustics(audio_path, vad_trimmed=vad_trimmed)
         return transcription, acoustics
 
     def prepare_transcription_model(self) -> Path | None:
@@ -129,8 +130,13 @@ class SpeechProcessor:
                 "error_message": self._safe_error_message(exc, audio_path),
             }
 
-    def _extract_acoustics(self, audio_path: str | None) -> dict[str, Any]:
-        metadata = self.acoustic_metadata()
+    def _extract_acoustics(
+        self,
+        audio_path: str | None,
+        *,
+        vad_trimmed: bool = False,
+    ) -> dict[str, Any]:
+        metadata = self.acoustic_metadata(vad_trimmed=vad_trimmed)
         if not metadata["enabled"]:
             return {**metadata, "status": "disabled", "feature_count": None, "values": {}, "error_type": None, "error_message": None}
         if audio_path is None or not Path(audio_path).is_file():

@@ -5,6 +5,7 @@ from __future__ import annotations
 from typing import Callable
 
 from .base import BaseTaskLoader
+from .audio import AudioMaterializer
 from .behavior import (
     DotProbeLoader,
     EmotionalLetterSearchLoader,
@@ -57,6 +58,7 @@ def build_loader(
     progress: Callable[[str], None] | None = None,
     *,
     image_materializer: ImageMaterializer | None = None,
+    audio_materializer: AudioMaterializer | None = None,
     image_output_mode: str = "label",
 ) -> BaseTaskLoader:
     """Instantiate the unique loader registered for a task type."""
@@ -70,5 +72,6 @@ def build_loader(
         video_materializer,
         progress=progress,
         image_materializer=image_materializer,
+        audio_materializer=audio_materializer,
         image_output_mode=image_output_mode,
     )
