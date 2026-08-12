@@ -1,0 +1,70 @@
+# Python caches, test artifacts, and local environments.
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.mypy_cache/
+.ruff_cache/
+.coverage
+htmlcov/
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# Local configuration and secrets. Commit an .env.example instead.
+.env
+.env.*
+!.env.example
+
+# IDE and operating-system metadata.
+.idea/
+.vscode/
+.DS_Store
+Thumbs.db
+
+
+# Raw clinical data, derived media, and patient-level outputs.
+data/
+raw_data/
+patient_data/
+patients/
+dataset/
+datasets/
+structured_outputs/
+media/
+output/
+outputs/
+tmp/
+cache/
+
+# Clinical source/export files may contain patient identifiers or responses.
+*.xlsx
+*.xls
+*.csv
+*.tsv
+*.jsonl
+*.json.tmp
+
+# Patient audio, video, and image files.
+*.mp3
+*.wav
+*.m4a
+*.flac
+*.mp4
+*.avi
+*.mov
+*.mkv
+*.jpg
+*.jpeg
+*.png
+*.webp
+
+# Local archives and editor backup files.
+*.rar
+*.7z
+*.zip
+*.tar
+*.tar.gz
+*.bak
+*.swp

@@ -1,0 +1,31 @@
+paths:
+  # 修改这里：原始患者目录所在的根目录。
+  data_root: ''
+  # 修改这里：每位患者、每个任务 JSON 的写入位置。
+  output_root: '/workspace/structured_outputs'
+
+speech:
+  # 首次只验证表格和媒体定位时可保持 false；安装 speech 依赖后改为 true。
+  enabled: true
+  transcription_enabled: true
+  acoustic_features_enabled: true
+  transcription_model: "small"
+  language: "zh"
+  beam_size: 1
+  vad_filter: true
+  # Windows 首轮先用 CPU INT8，避免 CUDA/cuDNN 动态库不匹配。
+  device: "cpu"
+  compute_type: "int8"
+  # 相对于本配置文件所在目录；实际位置为项目根目录 models/faster-whisper。
+  model_cache_directory: "../models/faster-whisper"
+  opensmile_feature_set: "eGeMAPSv02"
+  opensmile_feature_level: "Functionals"
+
+image:
+  # label: 仅保留图片类别标签；raw: 仅导出原始刺激图片；both: 两者都保留。
+  # 正式多模态评测使用 both，保留原有结构化标签并向Qwen发送真实刺激图片。
+  output_mode: "both"
+
+output:
+  indent: 2
+  ensure_ascii: false
